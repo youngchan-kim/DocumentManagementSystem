@@ -1,6 +1,7 @@
 package com.youngchan.documentmanagement.service;
 
 import com.youngchan.documentmanagement.entity.User;
+import com.youngchan.documentmanagement.exception.DuplicateUserException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.youngchan.documentmanagement.repository.UserRepository;
@@ -38,7 +39,7 @@ public class UserService {
         if(userRepository.existsByLoginId(loginId)||userRepository.existsByEmail(email))
         {
             //회원가입 중복처럼 처리 방법을 전역 예외 처리기로 모을 상황이라면 다음처럼 커스텀 예외를 RuntimeException으로 만드는 방식
-            throw new RuntimeException("이미 존재하는 로그인 아이디 또는 이메일입니다.");
+            throw new DuplicateUserException("이미 존재하는 로그인 아이디 또는 이메일입니다.");
         }
         //UserService에 비밀번호 해싱 적용
         //비밀번호를 해시화하여 안전하게 저장

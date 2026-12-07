@@ -1,6 +1,7 @@
 package com.youngchan.documentmanagement;
 
 import com.youngchan.documentmanagement.entity.User;
+import com.youngchan.documentmanagement.exception.DuplicateUserException;
 import com.youngchan.documentmanagement.service.UserService;
 import com.youngchan.documentmanagement.repository.UserRepository;
 
@@ -73,7 +74,7 @@ public class UserServiceTest {
         assertEquals(email1, user.getEmail());
 
         // Then : 두 번째 회원가입 시도에서 예외 발생 확인
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(DuplicateUserException.class, () -> {
             userService.registerUser(loginId2, password2, userName2, email2);
         });
     }
@@ -101,7 +102,7 @@ public class UserServiceTest {
         assertEquals(email1, user.getEmail());
 
         // Then : 두 번째 회원가입 시도에서 예외 발생 확인
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(DuplicateUserException.class, () -> {
             userService.registerUser(loginId2, password2, userName2, email2);
         });
     }

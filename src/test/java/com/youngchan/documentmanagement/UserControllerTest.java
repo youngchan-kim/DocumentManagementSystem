@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -34,6 +35,7 @@ public class UserControllerTest {
                 """;
 
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated())
@@ -65,12 +67,14 @@ public class UserControllerTest {
 
         // 첫 번째 회원가입
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(firstUser))
                 .andExpect(status().isCreated());
 
         // 동일한 아이디로 회원가입
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(secondUser))
                 .andExpect(status().isConflict())
@@ -101,11 +105,13 @@ public class UserControllerTest {
                 """;
 
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(firstUser))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(secondUser))
                 .andExpect(status().isConflict());
@@ -125,6 +131,7 @@ public class UserControllerTest {
                 """;
 
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest());
@@ -144,6 +151,7 @@ public class UserControllerTest {
                 """;
 
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest());
@@ -163,6 +171,7 @@ public class UserControllerTest {
                 """;
 
         mockMvc.perform(post("/api/users/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest());

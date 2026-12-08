@@ -34,7 +34,9 @@ dependencies {
 
     //Spring Security 의존성이 없으므로 BCrypt 라이브러리를 추가
     //전체 보안 설정이 필요 없음으로 해시 기능만 제공하는 spring-security-crypto를 사용
-    implementation 'org.springframework.security:spring-security-crypto'
+    //implementation 'org.springframework.security:spring-security-crypto'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    testImplementation 'org.springframework.security:spring-security-test'
 
 }
 

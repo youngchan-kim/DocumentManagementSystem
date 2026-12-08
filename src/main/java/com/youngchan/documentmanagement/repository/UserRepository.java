@@ -31,6 +31,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByLoginId(String loginId);
     Optional<User> findByEmail(String email);
 //Optional<User>를 반환하는 메서드를 호출했을 때 사용자가 존재하지 않는다면, Service에서는 어떻게 그 사실을 확인할 수 있을까:
-//null이면 empty()를 통해 확인할 수 있고 아니면, of(User)로 확인할 수 있음.
+//Optional을 반환하는 메서드는 값이 없을 때 보통 null 대신 Optional.empty()를 반환하므로,
+// 직접 Optional.of(User)로 감쌀 필요는 없습니다
 }
 

@@ -13,6 +13,18 @@ public class GlobalExceptionHandler {
         //HttpStatus.CONFLICT HTTP 409상태코드
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
+    @ExceptionHandler(InvalidDocumentStatusException.class)
+    public ResponseEntity<String> handleInvalidDocumentStatusException(InvalidDocumentStatusException e)
+    {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    }
+
+    @ExceptionHandler(DocumentNotFoundException.class)
+    public ResponseEntity<String> handleDocumentNotFoundException(DocumentNotFoundException e)
+    {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    }
+
 }
 //Controller마다 try-catch를 작성하는 것보다 전역 예외 처리기를 사용하는 것이 좋은 이유는?
 //전역 예외 처리기를 사용하면 여러번의 try-catch를 쓰는거 보다 관리하기 편해서

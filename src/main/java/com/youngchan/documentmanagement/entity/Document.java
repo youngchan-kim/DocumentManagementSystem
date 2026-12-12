@@ -83,6 +83,9 @@ public class Document {
     public void changeContent(String content){
         this.content = content;
     }
+    public void changeStatus(String status){
+        this.status = status;
+    }
 }
 //- @ManyToOne — 사용자와 문서의 다대일 관계
 //- @JoinColumn — AUTHOR_ID 외래키 연결

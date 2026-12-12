@@ -1,6 +1,7 @@
 package com.youngchan.documentmanagement.service;
 
 
+import com.youngchan.documentmanagement.dto.ApprovalResponse;
 import com.youngchan.documentmanagement.entity.Approval;
 import com.youngchan.documentmanagement.entity.Document;
 import com.youngchan.documentmanagement.entity.User;
@@ -8,10 +9,14 @@ import com.youngchan.documentmanagement.exception.InvalidDocumentStatusException
 import com.youngchan.documentmanagement.repository.ApprovalRepository;
 import com.youngchan.documentmanagement.repository.DocumentRepository;
 import com.youngchan.documentmanagement.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.youngchan.documentmanagement.exception.DocumentNotFoundException;
+import com.youngchan.documentmanagement.exception.ApprovalNotFoundException;
+import com.youngchan.documentmanagement.exception.UserNotFoundException;
 
 import java.util.List;
 
@@ -27,6 +32,11 @@ public class ApprovalService {
     private final ApprovalRepository approvalRepository;
     private final DocumentRepository documentRepository;
     private final UserRepository userRepository;
+
+    @PersistenceContext
+    //Entity의 영속성 관리
+    private EntityManager entityManager;
+
 
     public ApprovalService(ApprovalRepository approvalRepository, DocumentRepository documentRepository, UserRepository userRepository) {
         this.approvalRepository = approvalRepository;
@@ -44,7 +54,7 @@ public class ApprovalService {
     //1.결재 요청
     //결재 정보를 저장하고 문서 상태를 PENDING(대기)로 바꾸어 주는 작업을 한번에 커밋함
     @Transactional
-    public Approval createApproval (Long documentId, Long approverId, String loginId){
+    public ApprovalResponse createApproval (Long documentId, Long approverId, String loginId) {
 
         //대상 문서 조회
         Document document = documentRepository.findById(documentId)
@@ -54,29 +64,37 @@ public class ApprovalService {
             throw new AccessDeniedException("문서의 작성자만 결재를 요청할 수 있습니다.");
         }
         User approver = userRepository.findById(approverId)
-                .orElseThrow(()-> new RuntimeException("조회된 결재자가 없습니다."));
+                .orElseThrow(()-> new UserNotFoundException("조회된 결재자가 없습니다."));
         validateDraft(document);
         //결재중인 문서가 있으면 true 반환
         if(approvalRepository.existsByDocumentAndStatus(document, "PENDING"))
         {
-            throw new RuntimeException("결재중인 문서가 있습니다.");
+            throw new InvalidDocumentStatusException("결재중인 문서가 있습니다.");
         }
         document.changeStatus("PENDING");
-        return approvalRepository.save(new Approval(document, approver));
+
+        Approval approval = approvalRepository.save(
+                new Approval(document, approver)
+        );
+
+        entityManager.flush();
+        entityManager.refresh(approval);
+
+        return new ApprovalResponse(approval);
     }
 
 //2.특정 결재 상세 조회
     //결재 고유번호를 이용해 결재 정보를 조회한다.
     // 단, 해당 문서의 작성자 또는 지정된 결재자만 조회할 수 있다.
     @Transactional(readOnly = true)
-    public Approval getApproval(Long approvalId, String loginId){
+    public ApprovalResponse getApproval(Long approvalId, String loginId) {
         Approval approval = approvalRepository.findById(approvalId)
-                .orElseThrow(()-> new RuntimeException("없는 결재 문서의 번호입니다."));
+                .orElseThrow(()-> new ApprovalNotFoundException("없는 결재 문서의 번호입니다."));
         if(!approval.getApprover().getLoginId().equals(loginId)&&!approval.getDocument().getAuthor().getLoginId().equals(loginId))
         {
             throw new AccessDeniedException("조회 권한이 없습니다.");
         }
-        return approval;
+        return new ApprovalResponse(approval);
     }
 
     //3.특정 문서의 결재 내역 조회
@@ -86,13 +104,13 @@ public class ApprovalService {
     //결재 내역이 없으면 빈 List를 반환
     //데이터를 변경하지 않는 조회 전용 기능
     @Transactional(readOnly = true)
-    public List<Approval> getDocumentApprovals(Long documentId, String loginId) {
+    public List<ApprovalResponse> getDocumentApprovals(Long documentId, String loginId) {
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new DocumentNotFoundException("문서가 존재하지 않습니다."));
         if (!loginId.equals(document.getAuthor().getLoginId())) {
             throw new AccessDeniedException("조회 권한이 없습니다.");
         }
-        return approvalRepository.findByDocument(document);
+        return approvalRepository.findByDocument(document).stream().map(ApprovalResponse::new).toList();
     }
 
     //4.로그인한 결재자의 결재 대기 목록 조회
@@ -104,10 +122,10 @@ public class ApprovalService {
     //결재 대기 목록이 없으면 빈 List를 반환
     //데이터를 변경하지 않는 조회 전용 기능
     @Transactional(readOnly = true)
-    public List<Approval> getPendingApprovals(String loginId){
+    public List<ApprovalResponse> getPendingApprovals(String loginId){
        User user = userRepository.findByLoginId(loginId)
-               .orElseThrow(()-> new RuntimeException("사용자가 존재하지 않습니다."));
-       return approvalRepository.findByApproverAndStatus(user, "PENDING");
+               .orElseThrow(()-> new UserNotFoundException("사용자가 존재하지 않습니다."));
+       return approvalRepository.findByApproverAndStatus(user, "PENDING").stream().map(ApprovalResponse::new).toList();
     }
 
     //5.결재 승인
@@ -121,7 +139,7 @@ public class ApprovalService {
     //결재 의견을 저장한다. 승인 의견은 생략
     //모든 변경 작업은 하나의 트랜잭션으로 처리
     @Transactional
-    public Approval approve(Long approvalId, String loginId, String commentText)
+    public ApprovalResponse approve(Long approvalId, String loginId, String commentText)
     {
         Approval approval = findPendingApproval(approvalId, loginId);
 
@@ -134,7 +152,9 @@ public class ApprovalService {
         approval.changeStatus("APPROVED");
         approval.getDocument().changeStatus("APPROVED");
 
-        return approval;
+        entityManager.flush();
+        entityManager.refresh(approval);
+        return new ApprovalResponse(approval);
     }
 
     //6.결재 반려
@@ -147,7 +167,7 @@ public class ApprovalService {
     //반려 사유를 저장
     //모든 변경 작업은 하나의 트랜잭션으로 처리
     @Transactional
-    public Approval reject(Long approvalId, String loginId, String commentText)
+    public ApprovalResponse reject(Long approvalId, String loginId, String commentText)
     {
         Approval approval = findPendingApproval(approvalId, loginId);
 
@@ -160,13 +180,15 @@ public class ApprovalService {
         approval.changeStatus("REJECTED");
         approval.getDocument().changeStatus("REJECTED");
 
-        return approval;
+        entityManager.flush();
+        entityManager.refresh(approval);
+        return new ApprovalResponse(approval);
     }
 
     private Approval findPendingApproval(Long approvalId, String loginId) {
 
         Approval approval = approvalRepository.findById(approvalId)
-                .orElseThrow(() -> new RuntimeException("결재 정보가 존재하지 않습니다."));
+                .orElseThrow(() -> new ApprovalNotFoundException("결재 정보가 존재하지 않습니다."));
 
         // 지정된 결재자만 승인 또는 반려할 수 있다.
         if (!approval.getApprover().getLoginId().equals(loginId)) {

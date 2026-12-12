@@ -8,23 +8,35 @@ import org.springframework.http.HttpStatus;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateUserException.class)
-    public ResponseEntity<String> handleDuplicateUser(DuplicateUserException e)
-    {
+    public ResponseEntity<String> handleDuplicateUser(DuplicateUserException e) {
         //HttpStatus.CONFLICT HTTP 409상태코드
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
+
     @ExceptionHandler(InvalidDocumentStatusException.class)
-    public ResponseEntity<String> handleInvalidDocumentStatusException(InvalidDocumentStatusException e)
-    {
+    public ResponseEntity<String> handleInvalidDocumentStatusException(InvalidDocumentStatusException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
 
     @ExceptionHandler(DocumentNotFoundException.class)
-    public ResponseEntity<String> handleDocumentNotFoundException(DocumentNotFoundException e)
-    {
+    public ResponseEntity<String> handleDocumentNotFoundException(DocumentNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
 
+    @ExceptionHandler(ApprovalNotFoundException.class)
+    public ResponseEntity<String> handleApprovalNotFoundException(ApprovalNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<String> handleUserNotFoundException(UserNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    }
 }
 //Controller마다 try-catch를 작성하는 것보다 전역 예외 처리기를 사용하는 것이 좋은 이유는?
 //전역 예외 처리기를 사용하면 여러번의 try-catch를 쓰는거 보다 관리하기 편해서
@@ -37,4 +49,5 @@ Controller에서 발생하는 에러 처리 코드가 중복될 수 있으며
 */
 
 //e.getMessage()의 메시지는 어디에서 설정된 것?
-//DuplicateUserException의 클래스가 상속 받은 RuntimeException
+// Service에서 예외를 생성할 때 전달한 메시지를
+// 부모 클래스의 getMessage()를 통해 가져온다.

@@ -66,7 +66,6 @@ public class DocumentController {
     @DeleteMapping("/{documentId}")
     public ResponseEntity<Void> deleteDocument(@PathVariable Long documentId, Principal principal)
     {
-
         documentService.deleteDocument(
                 documentId,
                 principal.getName());

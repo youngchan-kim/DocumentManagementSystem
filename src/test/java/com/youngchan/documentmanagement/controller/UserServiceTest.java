@@ -1,4 +1,4 @@
-package com.youngchan.documentmanagement;
+package com.youngchan.documentmanagement.controller;
 
 import com.youngchan.documentmanagement.entity.User;
 import com.youngchan.documentmanagement.exception.DuplicateUserException;
@@ -11,6 +11,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.youngchan.documentmanagement.dto.ApproverCandidateResponse;
+import org.junit.jupiter.api.DisplayName;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
+import java.util.List;
 
 @SpringBootTest
 @Transactional
@@ -21,6 +28,9 @@ public class UserServiceTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Test
     public void testRegisterUser() {
@@ -105,5 +115,78 @@ public class UserServiceTest {
         assertThrows(DuplicateUserException.class, () -> {
             userService.registerUser(loginId2, password2, userName2, email2);
         });
+    }
+    @Test
+    @DisplayName("활성 사용자를 결재자 후보로 조회")
+    void activeApproverCandidateTest() {
+
+        userService.registerUser(
+                "candidateAuthor", "test1234",
+                "작성자", "candidateAuthor@example.com");
+
+        userService.registerUser(
+                "candidateActive", "test1234",
+                "결재자", "candidateActive@example.com");
+
+        entityManager.flush();
+        entityManager.clear();
+
+        List<ApproverCandidateResponse> candidates =
+                userService.getApproverCandidates("candidateAuthor");
+
+        assertTrue(candidates.stream().anyMatch(
+                candidate -> "candidateActive".equals(
+                        candidate.getLoginId())
+        ));
+    }
+
+    @Test
+    @DisplayName("본인은 결재자 후보에서 제외")
+    void excludeSelfFromCandidatesTest() {
+
+        userService.registerUser(
+                "candidateSelf", "test1234",
+                "작성자", "candidateSelf@example.com");
+
+        entityManager.flush();
+        entityManager.clear();
+
+        List<ApproverCandidateResponse> candidates =
+                userService.getApproverCandidates("candidateSelf");
+
+        assertFalse(candidates.stream().anyMatch(
+                candidate -> "candidateSelf".equals(
+                        candidate.getLoginId())
+        ));
+    }
+
+    @Test
+    @DisplayName("비활성 사용자는 결재자 후보에서 제외")
+    void excludeInactiveCandidateTest() {
+
+        userService.registerUser(
+                "candidateAuthor", "test1234",
+                "작성자", "candidateAuthor@example.com");
+
+        userService.registerUser(
+                "candidateInactive", "test1234",
+                "비활성 사용자", "candidateInactive@example.com");
+
+        User inactiveUser = userRepository
+                .findByLoginId("candidateInactive")
+                .orElseThrow();
+
+        inactiveUser.deactivate();
+
+        entityManager.flush();
+        entityManager.clear();
+
+        List<ApproverCandidateResponse> candidates =
+                userService.getApproverCandidates("candidateAuthor");
+
+        assertFalse(candidates.stream().anyMatch(
+                candidate -> "candidateInactive".equals(
+                        candidate.getLoginId())
+        ));
     }
 }

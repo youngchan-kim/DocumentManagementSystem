@@ -32,6 +32,11 @@ public class ApprovalResponse {
 
     private final LocalDateTime updatedAt; //approval.getUpdatedAt()
 
+    private final String approverLoginId;
+
+    public String getApproverLoginId() {
+        return approverLoginId;
+    }
     public Long getApprovalId() {
         return approvalId;
     }
@@ -90,6 +95,7 @@ public class ApprovalResponse {
         this.commentText = approval.getCommentText();
         this.createdAt = approval.getCreatedAt();
         this.updatedAt = approval.getUpdatedAt();
+        this.approverLoginId = approval.getApprover().getLoginId();
     }
 
 }

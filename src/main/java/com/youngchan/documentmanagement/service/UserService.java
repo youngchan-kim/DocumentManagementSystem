@@ -1,10 +1,19 @@
 package com.youngchan.documentmanagement.service;
 
+import com.youngchan.documentmanagement.dto.ApproverCandidateResponse;
 import com.youngchan.documentmanagement.entity.User;
 import com.youngchan.documentmanagement.exception.DuplicateUserException;
+import org.springframework.data.repository.query.Param;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.youngchan.documentmanagement.repository.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 
 //UserService는 사용자 관련 업무 규칙을 처리하는 서비스 계층 클래스
 //서비스 빈(bean)으로 등록한것 등록 하게 되면 관리까지 할 수 있게 됨
@@ -49,8 +58,12 @@ public class UserService {
         userRepository.save(user);
     }
 
+    @Transactional(readOnly = true)
+    public List<ApproverCandidateResponse> getApproverCandidates(
+            String loginId) {
 
-
+        return userRepository.findApproverCandidates(loginId);
+    }
 }
 
 

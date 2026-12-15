@@ -1,14 +1,15 @@
 package com.youngchan.documentmanagement.controller;
 
+import com.youngchan.documentmanagement.dto.ApproverCandidateResponse;
 import com.youngchan.documentmanagement.dto.UserRegisterRequest;
 import com.youngchan.documentmanagement.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity; //HTTP 응답을 구성하는 클래스
 import org.springframework.http.HttpStatus; //HTTP 상태 코드를 나타내는 클래스
+
+import java.security.Principal;
+import java.util.List;
 
 //@RestController   //REST API Controller 선언  클래스에 선언
 //@RequestMapping   //공통 URL 지정              클래스에 선언
@@ -39,6 +40,16 @@ public class UserController {
         //ResponseEntity.status(HttpStatus.CREATED)는 HTTP 상태 코드를 201 Created로 설정
         //ResponseEntity.body("회원가입이 완료되었습니다.")는 응답 본문에 "회원가입이 완료되었습니다."라는 메시지를 포함
         return ResponseEntity.status(HttpStatus.CREATED).body("회원가입이 완료되었습니다.");
+    }
+
+
+    @GetMapping("/approver-candidates")
+    public ResponseEntity<List<ApproverCandidateResponse>> getApproverCandidates(
+            Principal principal) {
+
+        return ResponseEntity.ok(
+                userService.getApproverCandidates(principal.getName())
+        );
     }
 }
 

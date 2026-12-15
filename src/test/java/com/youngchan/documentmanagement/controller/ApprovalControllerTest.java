@@ -17,7 +17,9 @@ import org.springframework.http.MediaType;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import org.junit.jupiter.api.DisplayName;
 
+import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -36,12 +38,32 @@ class ApprovalControllerTest {
 
     @BeforeEach
     void setup() {
+
         for (String login : new String[]{AUTHOR, APPROVER, OTHER}) {
-            userService.registerUser(login, "test1234", login, login + "@example.com");
+
+            userService.registerUser(
+                    login,
+                    "test1234",
+                    login,
+                    login + "@example.com");
         }
-        author = userRepository.findByLoginId(AUTHOR).orElseThrow();
-        approver = userRepository.findByLoginId(APPROVER).orElseThrow();
-        document = documentRepository.save(new Document(author, "결재 테스트", "테스트 본문"));
+
+        // DB에 변경사항 반영
+        entityManager.flush();
+
+        // 영속성 컨텍스트 초기화
+        entityManager.clear();
+
+        // DB 기본값이 반영된 사용자 정보 재조회
+        author = userRepository.findByLoginId(AUTHOR)
+                .orElseThrow();
+
+        approver = userRepository.findByLoginId(APPROVER)
+                .orElseThrow();
+
+        document = documentRepository.save(
+                new Document(author, "결재 테스트", "테스트 본문"));
+
         entityManager.flush();
     }
 
@@ -203,5 +225,87 @@ class ApprovalControllerTest {
     @Test
     void missingCsrf() throws Exception {
         mvc.perform(post(URL).with(user(AUTHOR)).contentType(MediaType.APPLICATION_JSON).content(createBody())).andExpect(status().isForbidden());
+    }
+    @Test
+    @DisplayName("본인을 결재자로 지정하는 요청 차단")
+    void selfApprovalTest() throws Exception {
+
+        String body =
+                "{\"documentId\":" + document.getDocumentId()
+                        + ",\"approverId\":" + author.getUserId() + "}";
+
+        mvc.perform(post(URL)
+                        .with(user(AUTHOR))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        entityManager.flush();
+        entityManager.clear();
+
+        Document savedDocument = documentRepository
+                .findById(document.getDocumentId())
+                .orElseThrow();
+
+        assertEquals("DRAFT", savedDocument.getStatus());
+
+        assertFalse(
+                approvalRepository.existsByDocumentAndStatus(
+                        savedDocument, "PENDING")
+        );
+    }
+
+    @Test
+    @DisplayName("비활성 사용자를 결재자로 지정하는 요청 차단")
+    void inactiveApproverTest() throws Exception {
+
+        approver.deactivate();
+
+        entityManager.flush();
+
+        mvc.perform(post(URL)
+                        .with(user(AUTHOR))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody()))
+                .andExpect(status().isBadRequest());
+
+        entityManager.flush();
+        entityManager.clear();
+
+        Document savedDocument = documentRepository
+                .findById(document.getDocumentId())
+                .orElseThrow();
+
+        assertEquals("DRAFT", savedDocument.getStatus());
+
+        assertFalse(
+                approvalRepository.existsByDocumentAndStatus(
+                        savedDocument, "PENDING")
+        );
+    }
+
+    @Test
+    @DisplayName("결재 상세 조회 시 결재자 로그인 ID 반환")
+    void approverLoginIdResponseTest() throws Exception {
+
+        Long id = createTestApproval().getApprovalId();
+
+        mvc.perform(get(URL + "/{id}", id)
+                        .with(user(APPROVER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.approverLoginId")
+                        .value(APPROVER));
+    }
+
+    @Test
+    @DisplayName("결재자 후보 조회 API 비로그인 접근 차단")
+    void anonymousApproverCandidatesTest() throws Exception {
+
+        mvc.perform(get("/api/users/approver-candidates")
+                        .with(anonymous()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
     }
 }

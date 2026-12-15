@@ -3,6 +3,7 @@ package com.youngchan.documentmanagement.repository;
 //신규사용자가 회원가입때 기존 사용자의 아이디 또는 이메일과 중복되는 경우 가입을 제안해야함
 
 //User를 import하는 이유 : 신규 사용자가 회원가입을 시도해야함으로 User 엔티티에 대한 데이터베이스 접근 기능을 구현해야함
+import com.youngchan.documentmanagement.dto.ApproverCandidateResponse;
 import com.youngchan.documentmanagement.entity.User;
 // JpaRepository를 상속받아 User 엔티티에 대한 CRUD 기능을 제공
 //JpaRepository는 Spring Data JPA에서 제공하는 인터페이스로, 데이터베이스에 대한 CRUD(Create, Read, Update, Delete) 기능을 제공하는 Repository를 생성할 때 사용됩니다.
@@ -10,6 +11,10 @@ import com.youngchan.documentmanagement.entity.User;
 //CRUD(Create, Read, Update, Delete) 기능을 제공하는 JpaRepository를 상속받아 User 엔티티에 대한 데이터베이스 접근 기능을 구현
 //JpaRepository를 import하는 이유 기존 사용자의 아이디 또는 이메일과 중복되는 경우 가입을 제안해야함
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 import java.util.Optional;
 
 //아이디가 중복 되는지 확인하려면 어떤 자료형을 반환해야하는지 고민해야함 : true/false를 반환하는 boolean 자료형을 반환해야함
@@ -33,5 +38,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
 //Optional<User>를 반환하는 메서드를 호출했을 때 사용자가 존재하지 않는다면, Service에서는 어떻게 그 사실을 확인할 수 있을까:
 //Optional을 반환하는 메서드는 값이 없을 때 보통 null 대신 Optional.empty()를 반환하므로,
 // 직접 Optional.of(User)로 감쌀 필요는 없습니다
+    @Query("""
+    SELECT new com.youngchan.documentmanagement.dto.ApproverCandidateResponse(
+        u.userId, u.loginId, u.userName
+        )
+    FROM User u
+    WHERE u.loginId <> :loginId
+        AND u.status = 'ACTIVE'
+    ORDER BY u.userName ASC, u.userId ASC
+    """)
+    List<ApproverCandidateResponse> findApproverCandidates(@Param("loginId") String loginId);
 }
 

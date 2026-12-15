@@ -4,7 +4,21 @@ const deleteButton = document.getElementById("deleteButton");
 
 const apiUrl = detail.dataset.apiUrl;
 const listUrl = detail.dataset.listUrl;
+const candidatesUrl = detail.dataset.candidatesUrl;
+const approvalUrl = detail.dataset.approvalUrl;
+const historyUrl = detail.dataset.historyUrl;
+const approvalDetailUrl = detail.dataset.approvalDetailUrl;
 
+const approvalRequestForm =
+    document.getElementById("approvalRequestForm");
+
+const approverSelect =
+    document.getElementById("approverSelect");
+
+const approvalRequestButton =
+    document.getElementById("approvalRequestButton");
+
+let currentDocumentId = null;
 const csrfToken =
     document.querySelector('meta[name="_csrf"]').content;
 
@@ -75,6 +89,20 @@ function renderDocument(doc) {
     // 문서 상태에 따른 버튼 제어 문서가 작성 중일때는 화면에 draftActions영역을 보이지 않는다는것
     document.getElementById("draftActions").hidden =
         doc.status !== "DRAFT";
+
+    currentDocumentId = doc.documentId;
+
+    document.getElementById("approvalRequestSection").hidden =
+        doc.status !== "DRAFT";
+
+    if (doc.status === "DRAFT") {
+        loadApproverCandidates();
+    }
+
+    document.getElementById("approvalHistorySection").hidden = false;
+
+    loadApprovalHistory();
+
 }
 
 deleteButton.addEventListener("click", async () => {
@@ -135,5 +163,178 @@ function showMessage(value) {
     message.textContent = value;
     message.hidden = false;
 }
+async function loadApproverCandidates() {
 
+    try {
+
+        const response = await fetch(candidatesUrl, {
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("결재자 조회에 실패했습니다.");
+        }
+
+        const candidates = await response.json();
+
+        approverSelect.replaceChildren(
+            new Option("결재자를 선택하세요.", "")
+        );
+
+        candidates.forEach(candidate => {
+
+            const option = new Option(
+                `${candidate.userName} (${candidate.loginId})`,
+                candidate.userId
+            );
+
+            approverSelect.appendChild(option);
+        });
+
+        approvalRequestButton.disabled =
+            candidates.length === 0;
+
+        if (candidates.length === 0) {
+            showMessage("지정할 수 있는 결재자가 없습니다.");
+        }
+
+    } catch (error) {
+
+        approvalRequestButton.disabled = true;
+        showMessage(error.message);
+    }
+}
+
+approvalRequestForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const approverId = Number(approverSelect.value);
+
+    if (!Number.isSafeInteger(approverId) || approverId <= 0) {
+        showMessage("결재자를 선택해주세요.");
+        return;
+    }
+
+    if (!window.confirm("결재를 요청하시겠습니까?")) {
+        return;
+    }
+
+    approvalRequestButton.disabled = true;
+    message.hidden = true;
+
+    try {
+
+        const response = await fetch(approvalUrl, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                [csrfHeader]: csrfToken
+            },
+
+            body: JSON.stringify({
+                documentId: currentDocumentId,
+                approverId: approverId
+            })
+        });
+
+        if (response.status === 201) {
+            window.location.reload();
+            return;
+        }
+
+        if (response.status === 403) {
+            throw new Error("결재 요청 권한이 없습니다.");
+        }
+
+        throw new Error("결재 요청에 실패했습니다.");
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    } finally {
+
+        approvalRequestButton.disabled = false;
+    }
+});
+
+async function loadApprovalHistory() {
+
+    const tbody =
+        document.getElementById("approvalHistoryBody");
+
+    const historyMessage =
+        document.getElementById("approvalHistoryMessage");
+
+    try {
+
+        const response = await fetch(historyUrl, {
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("결재 내역 조회에 실패했습니다.");
+        }
+
+        const approvals = await response.json();
+
+        tbody.replaceChildren();
+
+        historyMessage.textContent =
+            approvals.length === 0
+                ? "결재 내역이 없습니다."
+                : `총 ${approvals.length}건`;
+
+        const fragment = document.createDocumentFragment();
+
+        approvals.forEach(approval => {
+
+            const row = document.createElement("tr");
+
+            const idCell = document.createElement("td");
+            const link = document.createElement("a");
+
+            link.href =
+                `${approvalDetailUrl}/${encodeURIComponent(approval.approvalId)}`;
+
+            link.textContent = approval.approvalId;
+            link.className = "document-link";
+
+            idCell.appendChild(link);
+            row.appendChild(idCell);
+
+            const values = [
+                approval.approverName,
+                statusLabels[approval.status] ?? approval.status,
+                approval.commentText ?? "-",
+                formatDate(approval.createdAt)
+            ];
+
+            values.forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+            });
+
+            fragment.appendChild(row);
+        });
+
+        tbody.appendChild(fragment);
+
+    } catch (error) {
+
+        historyMessage.textContent = error.message;
+    }
+}
 loadDocument();

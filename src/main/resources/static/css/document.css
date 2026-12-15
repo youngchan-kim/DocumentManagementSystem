@@ -314,3 +314,52 @@
 #title {
     overflow-wrap: anywhere;
 }
+#approvalRequestSection,
+#approvalHistorySection {
+    margin-top: 24px;
+}
+
+#approvalRequestSection hr,
+#approvalHistorySection hr {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 24px 0;
+}
+
+#approvalRequestSection h2,
+#approvalHistorySection h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+#approverSelect {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+    font-size: 15px;
+}
+
+#approvalHistoryMessage {
+    color: #64748b;
+    margin-bottom: 12px;
+}
+#decisionSection,
+#decisionResult {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#decisionSection h2,
+#decisionResult h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+#approveButton:disabled,
+#rejectButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

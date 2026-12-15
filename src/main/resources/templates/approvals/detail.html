@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <title>결재 상세</title>
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/document.css}">
+
+    <script th:src="@{/js/approval-detail.js}" defer></script>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="container">
+
+    <section class="panel"
+             id="approvalDetail"
+             th:data-api-url="@{/api/approvals/{id}(id=${approvalId})}"
+             th:data-login-id="${loginId}">
+
+        <div class="page-heading">
+
+            <h1>결재 상세</h1>
+
+            <span id="status" class="document-status"></span>
+
+        </div>
+
+        <p id="message" role="alert" hidden></p>
+
+        <div id="approvalData" hidden>
+
+            <h2 id="documentTitle"></h2>
+
+            <div class="document-meta">
+
+                <div>
+                    <span>결재 번호</span>
+                    <strong id="approvalId"></strong>
+                </div>
+
+                <div>
+                    <span>문서 번호</span>
+                    <strong id="documentId"></strong>
+                </div>
+
+                <div>
+                    <span>작성자</span>
+                    <strong id="authorName"></strong>
+                </div>
+
+                <div>
+                    <span>결재자</span>
+                    <strong id="approverName"></strong>
+                </div>
+
+                <div>
+                    <span>요청일</span>
+                    <strong id="createdAt"></strong>
+                </div>
+
+                <div>
+                    <span>수정일</span>
+                    <strong id="updatedAt"></strong>
+                </div>
+
+            </div>
+
+            <div id="documentContent"
+                 class="document-content"></div>
+
+            <div id="decisionResult" hidden>
+
+                <h2>결재 의견</h2>
+
+                <div id="savedComment"
+                     class="document-content"></div>
+
+            </div>
+
+            <div id="decisionSection" hidden>
+
+                <h2>결재 처리</h2>
+
+                <div class="form-group">
+
+                    <label for="commentText">결재 의견</label>
+
+                    <textarea id="commentText"
+                              rows="5"
+                              maxlength="1000"
+                              placeholder="반려 시 의견을 반드시 입력해주세요."></textarea>
+
+                    <small>최대 1000자</small>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="button"
+                            id="approveButton"
+                            class="primary-button">
+                        승인
+                    </button>
+
+                    <button type="button"
+                            id="rejectButton"
+                            class="danger-button">
+                        반려
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <a class="secondary-button"
+               th:href="@{/approvals/pending}">
+                결재 대기 목록
+            </a>
+
+            <a class="secondary-button"
+               th:href="@{/documents}">
+                내 문서
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

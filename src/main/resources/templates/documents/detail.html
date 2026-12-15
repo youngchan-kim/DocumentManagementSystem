@@ -22,7 +22,11 @@
     <section class="panel"
              id="documentDetail"
              th:data-api-url="@{/api/documents/{id}(id=${documentId})}"
-             th:data-list-url="@{/documents}">
+             th:data-list-url="@{/documents}"
+             th:data-candidates-url="@{/api/users/approver-candidates}"
+             th:data-approval-url="@{/api/approvals}"
+             th:data-history-url="@{/api/approvals/documents/{id}(id=${documentId})}"
+             th:data-approval-detail-url="@{/approvals}">
 
         <div class="page-heading">
             <h1>문서 상세</h1>
@@ -60,6 +64,63 @@
             </div>
 
             <div id="content" class="document-content"></div>
+
+        </div>
+        <div id="approvalRequestSection" hidden>
+
+            <hr>
+
+            <h2>결재 요청</h2>
+
+            <form id="approvalRequestForm">
+
+                <div class="form-group">
+
+                    <label for="approverSelect">결재자 선택</label>
+
+                    <select id="approverSelect" required>
+                        <option value="">결재자를 선택하세요.</option>
+                    </select>
+
+                </div>
+
+                <button type="submit"
+                        id="approvalRequestButton"
+                        class="primary-button"
+                        disabled>
+                    결재 요청
+                </button>
+
+            </form>
+
+        </div>
+        <div id="approvalHistorySection" hidden>
+
+            <hr>
+
+            <h2>결재 내역</h2>
+
+            <p id="approvalHistoryMessage"></p>
+
+            <div class="table-wrapper">
+
+                <table class="document-table">
+
+                    <thead>
+                    <tr>
+                        <th>결재 번호</th>
+                        <th>결재자</th>
+                        <th>상태</th>
+                        <th>결재 의견</th>
+                        <th>요청일</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="approvalHistoryBody"></tbody>
+
+                </table>
+
+            </div>
 
         </div>
 

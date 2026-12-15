@@ -64,7 +64,11 @@ public class ApprovalService {
             throw new AccessDeniedException("문서의 작성자만 결재를 요청할 수 있습니다.");
         }
         User approver = userRepository.findById(approverId)
-                .orElseThrow(()-> new UserNotFoundException("조회된 결재자가 없습니다."));
+                .orElseThrow(() -> new UserNotFoundException(
+                        "조회된 결재자가 없습니다."));
+
+        validateApprover(document, approver);
+
         validateDraft(document);
         //결재중인 문서가 있으면 true 반환
         if(approvalRepository.existsByDocumentAndStatus(document, "PENDING"))
@@ -208,6 +212,20 @@ public class ApprovalService {
     {
         if(!"DRAFT".equals(document.getStatus()))  {
             throw new InvalidDocumentStatusException("작성 중인 문서만 결재 요청 할 수 있습니다.");
+        }
+    }
+
+    private void validateApprover(Document document, User approver) {
+
+        if (document.getAuthor().getUserId()
+                .equals(approver.getUserId())) {
+            throw new IllegalArgumentException(
+                    "본인을 결재자로 지정할 수 없습니다.");
+        }
+
+        if (!"ACTIVE".equals(approver.getStatus())) {
+            throw new IllegalArgumentException(
+                    "비활성 사용자는 결재자로 지정할 수 없습니다.");
         }
     }
 }

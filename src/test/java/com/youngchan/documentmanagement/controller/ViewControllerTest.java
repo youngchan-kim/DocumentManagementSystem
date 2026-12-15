@@ -188,4 +188,59 @@ class ViewControllerTest {
                         .with(user("testuser")))
                 .andExpect(status().isForbidden());
     }
+    // =========================
+// 전자결재 화면
+// =========================
+
+    @Test
+    @DisplayName("결재 대기 목록 화면 접근 성공")
+    void approvalPendingPageTest() throws Exception {
+
+        mockMvc.perform(get("/approvals/pending")
+                        .with(user("testuser")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("approvals/pending"))
+                .andExpect(model().attribute("loginId", "testuser"));
+    }
+
+    @Test
+    @DisplayName("결재 상세 화면 접근 및 결재 ID 전달 성공")
+    void approvalDetailPageTest() throws Exception {
+
+        mockMvc.perform(get("/approvals/1")
+                        .with(user("testuser")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("approvals/detail"))
+                .andExpect(model().attribute("loginId", "testuser"))
+                .andExpect(model().attribute("approvalId", 1L));
+    }
+
+    @Test
+    @DisplayName("비로그인 사용자 결재 대기 목록 접근 차단")
+    void anonymousApprovalPendingTest() throws Exception {
+
+        mockMvc.perform(get("/approvals/pending")
+                        .with(anonymous()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    @DisplayName("비로그인 사용자 결재 상세 접근 차단")
+    void anonymousApprovalDetailTest() throws Exception {
+
+        mockMvc.perform(get("/approvals/1")
+                        .with(anonymous()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    @DisplayName("잘못된 결재 ID 요청 차단")
+    void invalidApprovalIdTest() throws Exception {
+
+        mockMvc.perform(get("/approvals/abc")
+                        .with(user("testuser")))
+                .andExpect(status().isBadRequest());
+    }
 }

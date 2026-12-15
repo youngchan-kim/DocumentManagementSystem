@@ -57,4 +57,24 @@ public class ViewController {
         model.addAttribute("loginId",principal.getName());
         return "documents/edit";
     }
+    @GetMapping("/approvals/pending")
+    public String approvalPendingPage(
+            Principal principal, Model model) {
+
+        model.addAttribute("loginId", principal.getName());
+
+        return "approvals/pending";
+    }
+
+    @GetMapping("/approvals/{approvalId}")
+    public String approvalDetailPage(
+            @PathVariable Long approvalId,
+            Principal principal,
+            Model model) {
+
+        model.addAttribute("approvalId", approvalId);
+        model.addAttribute("loginId", principal.getName());
+
+        return "approvals/detail";
+    }
 }

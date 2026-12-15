@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>결재 대기 목록</title>
+
+  <link rel="stylesheet" th:href="@{/css/common.css}">
+  <link rel="stylesheet" th:href="@{/css/document.css}">
+
+  <script th:src="@{/js/approval-pending.js}" defer></script>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="container">
+
+  <section class="panel"
+           id="approvalList"
+           th:data-api-url="@{/api/approvals/pending}"
+           th:data-detail-url="@{/approvals}">
+
+    <div class="page-heading">
+      <h1>결재 대기 목록</h1>
+    </div>
+
+    <p id="approvalCount" class="document-count"></p>
+    <p id="message" role="alert" hidden></p>
+
+    <div class="table-wrapper">
+
+      <table class="document-table">
+
+        <thead>
+        <tr>
+          <th>결재 번호</th>
+          <th>문서 제목</th>
+          <th>작성자</th>
+          <th>상태</th>
+          <th>요청일</th>
+        </tr>
+        </thead>
+
+        <tbody id="approvalTableBody"></tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

@@ -1,7 +1,11 @@
 package com.youngchan.documentmanagement.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import java.security.Principal;
 
 @Controller
 public class ViewController {
@@ -22,5 +26,35 @@ public class ViewController {
     public String registerPage()
     {
         return "auth/register";
+    }
+
+    @GetMapping("/documents")
+    public String documentListPage(Principal principal, Model model)
+    {
+        model.addAttribute("loginId",principal.getName());
+        return "documents/list";
+    }
+
+    @GetMapping("/documents/create")
+    public String documentCreatePage(Principal principal, Model model)
+    {
+        model.addAttribute("loginId",principal.getName());
+        return "documents/create";
+    }
+
+    @GetMapping("/documents/{documentId}")
+    public String documentDetailPage(@PathVariable Long documentId, Principal principal, Model model)
+    {
+        model.addAttribute("documentId",documentId);
+        model.addAttribute("loginId",principal.getName());
+        return "documents/detail";
+    }
+
+    @GetMapping("/documents/{documentId}/edit")
+    public String documentEditPage(@PathVariable Long documentId, Principal principal, Model model)
+    {
+        model.addAttribute("documentId",documentId);
+        model.addAttribute("loginId",principal.getName());
+        return "documents/edit";
     }
 }

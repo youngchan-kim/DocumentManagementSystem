@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <title>문서 작성</title>
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/document.css}">
+
+    <script th:src="@{/js/document-create.js}" defer></script>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="container">
+    <section class="panel">
+
+        <div class="page-heading">
+            <h1>문서 작성</h1>
+        </div>
+
+        <p id="message" role="alert" hidden></p>
+
+        <form id="documentForm"
+              th:action="@{/api/documents}"
+              th:data-detail-url="@{/documents}"
+              method="post">
+
+            <div class="form-group">
+                <label for="title">제목 *</label>
+
+                <input type="text"
+                       id="title"
+                       name="title"
+                       maxlength="200"
+                       placeholder="문서 제목을 입력하세요."
+                       required>
+
+                <small>최대 200자</small>
+            </div>
+
+            <div class="form-group">
+                <label for="content">본문</label>
+
+                <textarea id="content"
+                          name="content"
+                          rows="15"
+                          placeholder="문서 내용을 입력하세요."></textarea>
+            </div>
+
+            <div class="form-actions">
+
+                <a class="secondary-button"
+                   th:href="@{/documents}">
+                    취소
+                </a>
+
+                <button type="submit"
+                        id="submitButton"
+                        class="primary-button">
+                    문서 저장
+                </button>
+
+            </div>
+
+        </form>
+    </section>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <title>문서 상세</title>
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/document.css}">
+
+    <script th:src="@{/js/document-detail.js}" defer></script>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="container">
+    <section class="panel"
+             id="documentDetail"
+             th:data-api-url="@{/api/documents/{id}(id=${documentId})}"
+             th:data-list-url="@{/documents}">
+
+        <div class="page-heading">
+            <h1>문서 상세</h1>
+            <span id="status" class="document-status"></span>
+        </div>
+
+        <p id="message" role="alert" hidden></p>
+
+        <div id="documentData" hidden>
+
+            <h2 id="title"></h2>
+
+            <div class="document-meta">
+
+                <div>
+                    <span>문서 번호</span>
+                    <strong id="documentId"></strong>
+                </div>
+
+                <div>
+                    <span>작성자</span>
+                    <strong id="authorName"></strong>
+                </div>
+
+                <div>
+                    <span>작성일</span>
+                    <strong id="createdAt"></strong>
+                </div>
+
+                <div>
+                    <span>수정일</span>
+                    <strong id="updatedAt"></strong>
+                </div>
+
+            </div>
+
+            <div id="content" class="document-content"></div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <a class="secondary-button"
+               th:href="@{/documents}">
+                목록
+            </a>
+
+            <div id="draftActions" hidden>
+
+                <a class="primary-button"
+                   th:href="@{/documents/{id}/edit(id=${documentId})}">
+                    수정
+                </a>
+
+                <button type="button"
+                        id="deleteButton"
+                        class="danger-button">
+                    삭제
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+</main>
+
+</body>
+</html>

@@ -4,6 +4,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.HttpStatus;
+import org.springframework.dao.PessimisticLockingFailureException;
+
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -36,6 +38,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    }
+
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ResponseEntity<String> handleLockFailure(
+            PessimisticLockingFailureException e) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body("다른 요청이 처리 중입니다. 잠시 후 다시 시도해주세요.");
     }
 }
 //Controller마다 try-catch를 작성하는 것보다 전역 예외 처리기를 사용하는 것이 좋은 이유는?

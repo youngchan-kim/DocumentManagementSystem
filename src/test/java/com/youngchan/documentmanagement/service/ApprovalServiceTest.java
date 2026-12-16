@@ -31,12 +31,31 @@ class ApprovalServiceTest {
 
     @BeforeEach
     void setup() {
+
         for (String login : new String[]{AUTHOR, APPROVER, OTHER}) {
-            userService.registerUser(login, "test1234", login, login + "@example.com");
+            userService.registerUser(
+                    login,
+                    "test1234",
+                    login,
+                    login + "@example.com");
         }
-        author = userRepository.findByLoginId(AUTHOR).orElseThrow();
-        approver = userRepository.findByLoginId(APPROVER).orElseThrow();
-        document = documentRepository.save(new Document(author, "결재 테스트", "테스트 본문"));
+
+        // DB에 변경사항 반영
+        entityManager.flush();
+
+        // 영속성 컨텍스트 초기화
+        entityManager.clear();
+
+        // DB 기본값이 반영된 사용자 재조회
+        author = userRepository.findByLoginId(AUTHOR)
+                .orElseThrow();
+
+        approver = userRepository.findByLoginId(APPROVER)
+                .orElseThrow();
+
+        document = documentRepository.save(
+                new Document(author, "결재 테스트", "테스트 본문"));
+
         entityManager.flush();
     }
 

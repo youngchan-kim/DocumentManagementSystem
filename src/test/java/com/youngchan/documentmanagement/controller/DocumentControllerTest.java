@@ -1,4 +1,4 @@
-package com.youngchan.documentmanagement;
+package com.youngchan.documentmanagement.controller;
 
 import com.youngchan.documentmanagement.dto.DocumentResponse;
 import com.youngchan.documentmanagement.repository.DocumentRepository;

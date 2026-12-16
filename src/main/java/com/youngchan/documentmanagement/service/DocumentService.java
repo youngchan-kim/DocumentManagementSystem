@@ -13,6 +13,8 @@ import com.youngchan.documentmanagement.dto.DocumentResponse;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.List;
+import com.youngchan.documentmanagement.exception.UserNotFoundException;
+
 
 @Service
 public class DocumentService {
@@ -35,7 +37,7 @@ public class DocumentService {
         // 작성자 조회
         // orElseThrow 조회결과의 존재 여부까지 체크
         User author = userRepository.findByLoginId(loginId).orElseThrow(
-                () -> new RuntimeException("사용자를 찾을 수 없습니다."));
+                () -> new UserNotFoundException("사용자가 존재하지 않습니다."));
 
         Document document = documentRepository.saveAndFlush(new Document(author, title, content));
         // DB에서 생성한 시간 값을 응답에 포함하도록 다시 읽는다.
@@ -58,7 +60,7 @@ public class DocumentService {
     @Transactional(readOnly = true)
     public List<DocumentResponse> getMyDocuments(String loginId){
         User author = userRepository.findByLoginId(loginId).orElseThrow(
-        ()-> new RuntimeException("사용자가 존재하지 않습니다."));
+        ()-> new UserNotFoundException("사용자가 존재하지 않습니다."));
 
         return documentRepository.findByAuthor(author)
                 .stream()
@@ -68,7 +70,8 @@ public class DocumentService {
 
     @Transactional
     public DocumentResponse updateDocument(Long documentId, String loginId, String title, String content)  {
-        Document document = findOwnedDocument(documentId, loginId);
+        Document document =
+                findOwnedDocumentForUpdate(documentId, loginId);
         validateDraft(document);
          document.changeTitle(title);
         document.changeContent(content);
@@ -95,7 +98,8 @@ public class DocumentService {
     @Transactional
     public void deleteDocument(Long documentId, String loginId)
     {
-        Document document = findOwnedDocument(documentId, loginId);
+        Document document =
+                findOwnedDocumentForUpdate(documentId, loginId);
         validateDraft(document);
         documentRepository.delete(document);
 
@@ -120,6 +124,22 @@ public class DocumentService {
         if(!"DRAFT".equals(document.getStatus()))  {
             throw new InvalidDocumentStatusException("작성 중인 문서만 수정하거나 삭제할 수 있습니다.");
         }
+    }
+    private Document findOwnedDocumentForUpdate(
+            Long documentId, String loginId) {
+
+        Document document = documentRepository
+                .findByIdForUpdate(documentId)
+                .orElseThrow(() -> new DocumentNotFoundException(
+                        "문서가 존재하지 않습니다."));
+
+        if (!loginId.equals(document.getAuthor().getLoginId())) {
+
+            throw new AccessDeniedException(
+                    "문서에 접근할 권한이 없습니다.");
+        }
+
+        return document;
     }
 }
 // Entity와 외부 응답 데이터의 역할을 분리하기 위해 DTO를 반환한다.

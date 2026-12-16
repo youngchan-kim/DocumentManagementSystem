@@ -57,8 +57,10 @@ public class ApprovalService {
     public ApprovalResponse createApproval (Long documentId, Long approverId, String loginId) {
 
         //대상 문서 조회
-        Document document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new DocumentNotFoundException("문서가 존재하지 않습니다."));
+        Document document = documentRepository
+                .findByIdForUpdate(documentId)
+                .orElseThrow(() -> new DocumentNotFoundException(
+                        "문서가 존재하지 않습니다."));
         //작성자 권한 확인
         if (!loginId.equals(document.getAuthor().getLoginId())){
             throw new AccessDeniedException("문서의 작성자만 결재를 요청할 수 있습니다.");
@@ -191,8 +193,10 @@ public class ApprovalService {
 
     private Approval findPendingApproval(Long approvalId, String loginId) {
 
-        Approval approval = approvalRepository.findById(approvalId)
-                .orElseThrow(() -> new ApprovalNotFoundException("결재 정보가 존재하지 않습니다."));
+        Approval approval = approvalRepository
+                .findByIdForUpdate(approvalId)
+                .orElseThrow(() -> new ApprovalNotFoundException(
+                        "결재 정보가 존재하지 않습니다."));
 
         // 지정된 결재자만 승인 또는 반려할 수 있다.
         if (!approval.getApprover().getLoginId().equals(loginId)) {

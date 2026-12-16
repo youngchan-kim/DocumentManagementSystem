@@ -1,8 +1,7 @@
-package com.youngchan.documentmanagement.controller;
+package com.youngchan.documentmanagement.service;
 
 import com.youngchan.documentmanagement.entity.User;
 import com.youngchan.documentmanagement.exception.DuplicateUserException;
-import com.youngchan.documentmanagement.service.UserService;
 import com.youngchan.documentmanagement.repository.UserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
